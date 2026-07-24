@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Clientes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Clientes</h1>
+
+    <button id="listar">Listar clientes</button>
+    <ul id="lista"></ul>
+
+    <h2>Agregar cliente</h2>
+    <form id="form">
+        <label>Nombre
+            <input name="nombre" placeholder="Nombre" required>
+        </label>
+        <label>Email
+            <input name="email" placeholder="Email" type="email" required>
+        </label>
+        <button>Agregar</button>
+    </form>
+
+    <script>
+        const API = '/clientes'
+        const ul = document.getElementById('lista')
+
+        document.getElementById('listar').onclick = async () => {
+            const r = await fetch(API)
+            const data = await r.json()
+            ul.innerHTML = data.map(c => `<li>${c.nombre} — ${c.email}</li>`).join('')
+        }
+
+        const nombreValido = /^[A-Za-zÁÉÍÓÚÑÜáéíóúñü\s]{2,100}$/
+        const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+        document.getElementById('form').onsubmit = async (e) => {
+            e.preventDefault()
+            const fd = new FormData(e.target)
+            const body = { nombre: fd.get('nombre').trim(), email: fd.get('email').trim() }
+
+            if (!nombreValido.test(body.nombre)) {
+                alert('El nombre no es valido')
+                return
+            }
+            if (!emailValido.test(body.email)) {
+                alert('El email no es valido')
+                return
+            }
+
+            const r = await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            })
+            if (r.ok) {
+                e.target.reset()
+                alert('Cliente creado')
+            } else {
+                const err = await r.json()
+                alert(err.mensaje || 'Error')
+            }
+        }
+    </script>
+</body>
+</html>
